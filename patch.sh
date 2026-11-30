@@ -187,4 +187,16 @@ sed -i 's/|| mSupportedProfileType == SupportedProfileType.OFF_THE_RECORD) {/|| 
 sed -i 's|BASE_FEATURE(kLockTopControlsOnLargeTabletsV2, base::FEATURE_ENABLED_BY_DEFAULT);|BASE_FEATURE(kLockTopControlsOnLargeTabletsV2, base::FEATURE_DISABLED_BY_DEFAULT);|' chrome/browser/flags/android/chrome_feature_list.cc
 sed -i '/LOCK_TOP_CONTROLS_ON_LARGE_TABLETS_V2,/{n;s|/\* defaultValue= \*/ true,|/* defaultValue= */ false,|;}' chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 
+# foldable: hide horizontal tab strip completely
+sed -i 's|<dimen name="tab_strip_height">40dp</dimen>|<dimen name="tab_strip_height">0dp</dimen>|' chrome/browser/ui/android/toolbar/java/res/values-sw600dp/dimens.xml
+sed -i 's|<dimen name="tab_strip_reserved_top_padding">2dp</dimen>|<dimen name="tab_strip_reserved_top_padding">0dp</dimen>|' chrome/browser/ui/android/toolbar/java/res/values-sw600dp/dimens.xml
+sed -i 's|return VerticalTabUtils.isVerticalTabsEnabled(mActivity);|return true;|' chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
+
+# foldable: allow and default to bottom address bar on unfolded/tablet screens
+sed -i 's|&& !DeviceFormFactor.isNonMultiDisplayContextOnTablet(context);|;|' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
+sed -i '/hairlineLayoutParams.anchorGravity =/{n;a\        if (newControlsPosition == ControlsPosition.BOTTOM) hairlineLayoutParams.topMargin = 0;
+}' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
+sed -i '/DEFAULT_POSITION_AND_SOURCE =/{n;s|ToolbarPositionAndSource.TOP_SETTINGS;|ToolbarPositionAndSource.BOTTOM_SETTINGS;|;}' chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java
+sed -i 's|mMiniOriginBarController =$|if (!mIsTablet) mMiniOriginBarController =|' chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+
 export PATCHED=1
